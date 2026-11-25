@@ -1,0 +1,23 @@
+{
+  "order": {
+    "order_id": 123,
+    "status": "menunggu_mitra",
+    "status_label": "Admin sedang mencarikan mitra",
+    "actions": ["cancel"],
+    "package_code": "ganti_oli",
+    "problem_note": null,
+    "motor": { "brand": "Honda", "model": "Beat", "year": 2020 },
+    "location": { "type": "kos", "address": "Jl. Contoh No. 1, Makassar", "landmark": "Depan warung hijau" },
+    "scheduled_at": "2026-11-26T09:00:00+08:00",
+    "partner": null,
+    "invoice": null,
+    "amounts": { "items_approved": 0, "items_pending": 0, "visit_fee": 10000, "check_fee": 0, "cancel_fee": 0, "service_fee": 5000, "total_due": null },
+    "payment": null,
+    "cancel": null,
+    "departed_at": null,
+    "cancel_warning": false,
+    "cancel_charge": 0,
+    "updated_at": "2026-11-25T14:03:00+08:00"
+  },
+  "token": "kQ3xAbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-A"
+}

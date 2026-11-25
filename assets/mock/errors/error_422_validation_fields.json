@@ -1,0 +1,5 @@
+{
+  "code": "VALIDATION_FAILED",
+  "message": "Isian tidak valid.",
+  "errors": { "customer.wa_number": ["Nomor WA tidak valid. Contoh: 081234567890."] }
+}

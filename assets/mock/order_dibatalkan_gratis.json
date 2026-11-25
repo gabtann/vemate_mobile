@@ -1,0 +1,20 @@
+{
+  "order_id": 123,
+  "status": "dibatalkan",
+  "status_label": "Dibatalkan",
+  "actions": [],
+  "package_code": "ganti_oli",
+  "problem_note": null,
+  "motor": { "brand": "Honda", "model": "Beat", "year": 2020 },
+  "location": { "type": "kos", "address": "Jl. Contoh No. 1, Makassar", "landmark": "Depan warung hijau" },
+  "scheduled_at": "2026-11-26T09:00:00+08:00",
+  "partner": null,
+  "invoice": null,
+  "amounts": { "items_approved": 0, "items_pending": 0, "visit_fee": 0, "check_fee": 0, "cancel_fee": 0, "service_fee": 0, "total_due": 0 },
+  "payment": null,
+  "cancel": { "kind": "sebelum_berangkat", "reason": "Berubah pikiran" },
+  "departed_at": null,
+  "cancel_warning": false,
+  "cancel_charge": 0,
+  "updated_at": "2026-11-25T15:00:00+08:00"
+}

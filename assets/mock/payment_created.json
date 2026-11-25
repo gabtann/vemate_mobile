@@ -1,0 +1,30 @@
+{
+  "payment": { "method": "qris", "status": "pending", "total_due": 77000, "note": null },
+  "order": {
+    "order_id": 123,
+    "status": "menunggu_pembayaran",
+    "status_label": "Siap dibayar",
+    "actions": [],
+    "package_code": "ganti_oli",
+    "problem_note": null,
+    "motor": { "brand": "Honda", "model": "Beat", "year": 2020 },
+    "location": { "type": "kos", "address": "Jl. Contoh No. 1, Makassar", "landmark": "Depan warung hijau" },
+    "scheduled_at": "2026-11-26T09:00:00+08:00",
+    "partner": { "name": "Mitra Contoh" },
+    "invoice": {
+      "version": 1,
+      "status": "approved",
+      "items": [
+        { "id": 11, "description": "Ganti Oli", "qty": 1, "unit_price": 60000, "subtotal": 60000,
+          "status": "approved", "is_addition": false, "customer_note": null }
+      ]
+    },
+    "amounts": { "items_approved": 60000, "items_pending": 0, "visit_fee": 10000, "check_fee": 0, "cancel_fee": 0, "service_fee": 7000, "total_due": 77000 },
+    "payment": { "method": "qris", "status": "pending", "total_due": 77000, "note": null },
+    "cancel": null,
+    "departed_at": "2026-11-26T08:30:00+08:00",
+    "cancel_warning": false,
+    "cancel_charge": 0,
+    "updated_at": "2026-11-26T10:35:00+08:00"
+  }
+}

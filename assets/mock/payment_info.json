@@ -1,0 +1,7 @@
+{
+  "qris": {
+    "merchant_name": "Vemate",
+    "image_url": "https://vehiclemate.id/images/qris-vemate.jpg",
+    "instructions": "Scan QRIS, bayar sesuai total tagihan, lalu tekan \"Saya sudah bayar\"."
+  }
+}

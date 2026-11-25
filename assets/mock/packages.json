@@ -1,0 +1,29 @@
+{
+  "packages": [
+    { "code": "ganti_oli", "label": "Ganti Oli",
+      "min_items": ["Oli mesin sesuai motor", "Jasa ganti oli", "Cek level & kebocoran"],
+      "is_check": false, "price_from": 55000 },
+    { "code": "servis_ringan", "label": "Servis Ringan",
+      "min_items": ["Bersihkan filter udara", "Cek & setel rem", "Cek & setel rantai / cek CVT", "Cek busi", "Cek tekanan ban", "Cek lampu & klakson"],
+      "is_check": false, "price_from": null },
+    { "code": "servis_lengkap", "label": "Servis Lengkap / Tune-up",
+      "min_items": ["Semua isi Servis Ringan", "Bersihkan throttle body / karburator", "Cek aki"],
+      "is_check": false, "price_from": null },
+    { "code": "rem", "label": "Rem",
+      "min_items": ["Cek & setel rem depan-belakang", "Jasa ganti kampas (kampas = item terpisah bila diganti)"],
+      "is_check": false, "price_from": 40000 },
+    { "code": "cvt", "label": "CVT / Transmisi",
+      "min_items": ["Bongkar & bersihkan CVT", "Cek roller, v-belt, kampas ganda (part diganti = item terpisah)"],
+      "is_check": false, "price_from": null },
+    { "code": "kelistrikan_aki", "label": "Kelistrikan & Aki",
+      "min_items": ["Cek aki & pengisian", "Cek sekring, lampu, klakson", "Jumper aki bila perlu"],
+      "is_check": false, "price_from": null },
+    { "code": "pengecekan", "label": "Pengecekan / Darurat",
+      "min_items": ["Diagnosa masalah di lokasi (item perbaikan diisi mitra setelah cek)"],
+      "is_check": true, "price_from": null }
+  ],
+  "visit_fee": 10000,
+  "fee": { "rate_bps": 1000, "min": 5000, "round_to": 500 },
+  "check_fee": 15000,
+  "cancel_fee": 10000
+}
