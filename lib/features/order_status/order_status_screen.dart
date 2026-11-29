@@ -60,11 +60,11 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                                     children: [
                                       CircleAvatar(
                                         radius: 44,
-                                        backgroundColor: Color(0xFFE1F2E7),
+                                        backgroundColor: Color(0xFF321C5E),
                                         child: Icon(
                                           Icons.check_rounded,
                                           size: 48,
-                                          color: Color(0xFF008A4A),
+                                          color: Colors.white,
                                         ),
                                       ),
                                       SizedBox(height: 16),
