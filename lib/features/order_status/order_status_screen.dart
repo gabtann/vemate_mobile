@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/app.dart';
 import '../../app/app_services.dart';
 import '../../data/models/order.dart';
 
@@ -28,8 +29,21 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
       builder: (context, snapshot) {
         final order = snapshot.data;
         final isCancelled = order?.status == 'dibatalkan';
+        final isCancelledAfterDeparture =
+            order?.status == 'menunggu_pembayaran' &&
+            order?.cancel?.kind == 'setelah_berangkat';
 
-        if (order?.statusLabel == 'Selesai' || isCancelled) {
+        if (order != null &&
+            (order.statusLabel == 'Selesai' ||
+                isCancelled ||
+                isCancelledAfterDeparture)) {
+          final showCancelled = isCancelled || isCancelledAfterDeparture;
+          final canPay =
+              isCancelledAfterDeparture && order.actions.contains('pay');
+          final fee = order.amounts.cancelFee.toString().replaceAllMapped(
+            RegExp(r'\B(?=(\d{3})+(?!\d))'),
+            (_) => '.',
+          );
           return Scaffold(
             backgroundColor: const Color(0xFFEBE5F1),
             body: SafeArea(
@@ -61,56 +75,112 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                                     children: [
                                       CircleAvatar(
                                         radius: 44,
-                                        backgroundColor: Color(0xFF321C5E),
+                                        backgroundColor: const Color(
+                                          0xFF321C5E,
+                                        ),
                                         child: Icon(
-                                          isCancelled
+                                          showCancelled
                                               ? Icons.close_rounded
                                               : Icons.check_rounded,
                                           size: 48,
                                           color: Colors.white,
                                         ),
                                       ),
-                                      SizedBox(height: 16),
+                                      const SizedBox(height: 16),
                                       Text(
-                                        isCancelled
+                                        showCancelled
                                             ? 'Pesanan Dibatalkan'
                                             : 'Pesanan Selesai',
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           color: Color(0xFF321C5E),
                                           fontSize: 26,
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
-                                      SizedBox(height: 4),
+                                      const SizedBox(height: 4),
                                       Text(
-                                        isCancelled
+                                        isCancelledAfterDeparture
+                                            ? 'Pesanan dibatalkan setelah mitra berangkat.'
+                                            : isCancelled
                                             ? 'Pesananmu dibatalkan tanpa biaya.'
                                             : 'Terima kasih telah menggunakan Vemate!',
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           color: Color(0xFF321C5E),
                                           fontSize: 14,
                                         ),
                                       ),
+                                      if (isCancelledAfterDeparture) ...[
+                                        const SizedBox(height: 16),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 12,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFFFFFEE),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              const Expanded(
+                                                child: Text('Biaya pembatalan'),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                'Rp$fee',
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),
                               ),
-                              FilledButton(
-                                onPressed: () {
-                                  Navigator.of(context).maybePop();
-                                },
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xFFFFA003),
-                                  foregroundColor: const Color(0xFF321C5E),
-                                  minimumSize: const Size.fromHeight(48),
+                              if (!isCancelledAfterDeparture || canPay)
+                                FilledButton(
+                                  onPressed: () {
+                                    if (canPay) {
+                                      Navigator.of(context)
+                                          .pushNamed(AppRoutes.payment);
+                                    } else {
+                                      Navigator.of(context).maybePop();
+                                    }
+                                  },
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: const Color(0xFFFFA003),
+                                    foregroundColor: const Color(0xFF321C5E),
+                                    minimumSize: const Size.fromHeight(48),
+                                  ),
+                                  child: Text(
+                                    canPay
+                                        ? 'Bayar Biaya Pembatalan'
+                                        : 'Kembali ke Beranda',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
-                                child: const Text(
-                                  'Kembali ke Beranda',
-                                  style: TextStyle(fontWeight: FontWeight.w700),
+                              if (isCancelledAfterDeparture)
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).maybePop();
+                                  },
+                                  child: const Text(
+                                    'Kembali ke Beranda',
+                                    style: TextStyle(
+                                      color: Color(0xFF321C5E),
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
