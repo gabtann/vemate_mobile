@@ -27,8 +27,9 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
       future: _order,
       builder: (context, snapshot) {
         final order = snapshot.data;
+        final isCancelled = order?.status == 'dibatalkan';
 
-        if (order?.statusLabel == 'Selesai') {
+        if (order?.statusLabel == 'Selesai' || isCancelled) {
           return Scaffold(
             backgroundColor: const Color(0xFFEBE5F1),
             body: SafeArea(
@@ -53,7 +54,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const Expanded(
+                              Expanded(
                                 child: Center(
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
@@ -62,14 +63,18 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                                         radius: 44,
                                         backgroundColor: Color(0xFF321C5E),
                                         child: Icon(
-                                          Icons.check_rounded,
+                                          isCancelled
+                                              ? Icons.close_rounded
+                                              : Icons.check_rounded,
                                           size: 48,
                                           color: Colors.white,
                                         ),
                                       ),
                                       SizedBox(height: 16),
                                       Text(
-                                        'Pesanan Selesai',
+                                        isCancelled
+                                            ? 'Pesanan Dibatalkan'
+                                            : 'Pesanan Selesai',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: Color(0xFF321C5E),
@@ -79,7 +84,9 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                                       ),
                                       SizedBox(height: 4),
                                       Text(
-                                        'Terima kasih telah menggunakan Vemate!',
+                                        isCancelled
+                                            ? 'Pesananmu dibatalkan tanpa biaya.'
+                                            : 'Terima kasih telah menggunakan Vemate!',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: Color(0xFF321C5E),
@@ -102,7 +109,8 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                                 child: const Text(
                                   'Kembali ke Beranda',
                                   style: TextStyle(fontWeight: FontWeight.w700),
-),                              ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -121,8 +129,8 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
             child: snapshot.hasError
                 ? const Text('Gagal memuat order')
                 : order == null
-                    ? const CircularProgressIndicator()
-                    : Text(order.statusLabel),
+                ? const CircularProgressIndicator()
+                : Text(order.statusLabel),
           ),
         );
       },
