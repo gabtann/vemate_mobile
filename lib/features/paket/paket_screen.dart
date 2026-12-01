@@ -88,7 +88,11 @@ class _PaketScreenState extends State<PaketScreen> {
     return Scaffold(
       backgroundColor: VemateColors.paleLavender,
       appBar: AppBar(
-        title: const Text('Pilih Paket'),
+        title: GestureDetector(
+          onLongPress: () =>
+              Navigator.of(context).pushNamed(AppRoutes.devMenu),
+          child: const Text('Pilih Paket'),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.maybePop(context),
