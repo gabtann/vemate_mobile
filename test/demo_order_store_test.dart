@@ -103,4 +103,15 @@ void main() {
     store.scenario = DemoOrderStore.selesai;
     expect((await store.current()).status, 'selesai');
   });
+
+  test('hasPlacedOrder: false di awal, true setelah placeOrder', () async {
+    expect(store.hasPlacedOrder, isFalse);
+    await store.placeOrder();
+    expect(store.hasPlacedOrder, isTrue);
+  });
+
+  test('hasPlacedOrder tidak berubah oleh set skenario langsung', () {
+    store.scenario = DemoOrderStore.dikerjakan;
+    expect(store.hasPlacedOrder, isFalse);
+  });
 }
