@@ -64,14 +64,18 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
       if (!mounted) return;
 
+      _showMessage('Pembayaran berhasil dikirim.');
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+
       setState(() {
         _dataFuture = Future.value((
           order: created.order,
           paymentInfo: paymentInfo,
         ));
       });
-
-      _showMessage('Pembayaran berhasil dikirim.');
     } on ApiException catch (error) {
       if (!mounted) return;
       final code = error.error.code.toUpperCase();
