@@ -36,12 +36,14 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
     _refreshOrder();
   }
 
-  Future<void> _openCancelDialog() async {
-    await showDialog<void>(
+  Future<void> _openCancelDialog(Order order) async {
+    final cancelled = await showDialog<bool>(
       context: context,
-      builder: (_) => const CancelDialog(),
+      barrierDismissible: false,
+      builder: (_) => CancelDialog(order: order),
     );
-    if (!mounted) return;
+
+    if (!mounted || cancelled != true) return;
     _refreshOrder();
   }
 
@@ -257,7 +259,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                         ),
                       if (order.actions.contains('cancel'))
                         OutlinedButton(
-                          onPressed: _openCancelDialog,
+                          onPressed: () => _openCancelDialog(order),
                           child: const Text('Batalkan Pesanan'),
                         ),
                     ],
