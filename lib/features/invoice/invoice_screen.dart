@@ -105,6 +105,12 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
       if (!mounted) return;
 
+      _showMessage('Keputusan berhasil dikirim.');
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+
       setState(() {
         _orderFuture = Future.value(updatedOrder);
         _decisions.clear();
@@ -112,8 +118,6 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
           controller.clear();
         }
       });
-
-      _showMessage('Keputusan berhasil dikirim.');
     } on ApiException catch (error) {
       if (!mounted) return;
       if (!shouldConfirmRejection &&
