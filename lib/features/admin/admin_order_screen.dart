@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_services.dart';
 import '../../app/theme.dart';
+import '../../data/demo/demo_order_store.dart';
 import '../../data/models/order.dart';
 
 /// Layar Admin (simulasi).
-/// A1 bagian 1: UI status order, info pembayaran, dan 3 tombol aksi (kosong).
+/// A1 bagian 2: membaca & mengubah state order bersama lewat [DemoOrderStore].
 class AdminOrderScreen extends StatefulWidget {
   const AdminOrderScreen({super.key});
 
@@ -15,17 +16,87 @@ class AdminOrderScreen extends StatefulWidget {
 
 class _AdminOrderScreenState extends State<AdminOrderScreen> {
   Future<Order>? _orderFuture;
+  bool _isSubmitting = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _orderFuture ??= AppServices.apiOf(context).getOrder();
+    _orderFuture ??= AppServices.of(context).store.current();
   }
 
   void _refresh() {
     setState(() {
-      _orderFuture = AppServices.apiOf(context).getOrder();
+      _orderFuture = AppServices.of(context).store.current();
     });
+  }
+
+  Future<void> _runStoreAction({
+    required Future<Order> Function(DemoOrderStore store) action,
+    required String successMessage,
+  }) async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+
+    try {
+      final store = AppServices.of(context).store;
+      final updatedOrder = await action(store);
+      if (!mounted) return;
+      setState(() {
+        _orderFuture = Future.value(updatedOrder);
+      });
+      _showMessage(successMessage);
+    } on InvalidTransitionException {
+      if (!mounted) return;
+      _showMessage('Aksi ini belum bisa dilakukan pada status order saat ini.');
+    } catch (_) {
+      if (!mounted) return;
+      _showMessage('Terjadi kesalahan saat memproses aksi admin.');
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  Future<void> _handleCancelOrder() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VemateColors.warmOffWhite,
+        title: Text(
+          'Batalkan Order?',
+          style: VemateTextStyles.headlineMedium,
+        ),
+        content: Text(
+          'Order akan dibatalkan oleh Admin. Lanjutkan?',
+          style: VemateTextStyles.bodyMedium,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: VemateColors.error,
+              foregroundColor: VemateColors.warmOffWhite,
+            ),
+            child: const Text('Ya, Batalkan'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    await _runStoreAction(
+      action: (store) => store.cancelByAdmin(),
+      successMessage: 'Order berhasil dibatalkan oleh Admin.',
+    );
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
@@ -106,7 +177,7 @@ class _AdminOrderScreenState extends State<AdminOrderScreen> {
                               const SizedBox(height: VemateSpacing.md),
                               _buildPaymentInfoCard(order),
                               const SizedBox(height: VemateSpacing.md),
-                              _buildActionsCard(),
+                              _buildActionsCard(order),
                             ],
                           ),
                         ),
@@ -353,7 +424,13 @@ class _AdminOrderScreenState extends State<AdminOrderScreen> {
     );
   }
 
-  Widget _buildActionsCard() {
+  Widget _buildActionsCard(Order order) {
+    final store = AppServices.of(context).store;
+    final canReviewPayment =
+        !_isSubmitting && order.payment?.status == 'pending';
+    final canCancel =
+        !_isSubmitting && DemoOrderStore.preWork.contains(store.scenario);
+
     return Container(
       padding: const EdgeInsets.all(VemateSpacing.md),
       decoration: BoxDecoration(
@@ -365,21 +442,38 @@ class _AdminOrderScreenState extends State<AdminOrderScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Aksi Admin',
-            style: VemateTextStyles.titleMedium.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Aksi Admin',
+                style: VemateTextStyles.titleMedium.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              IconButton(
+                onPressed: _isSubmitting ? null : _refresh,
+                icon: const Icon(Icons.refresh_rounded),
+                color: VemateColors.deepPurple,
+                tooltip: 'Segarkan',
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           SizedBox(
             height: 50,
             child: FilledButton(
-              // TODO(A1-bagian-2): sambungkan ke store.confirmPayment()
-              onPressed: () {},
+              onPressed: canReviewPayment
+                  ? () => _runStoreAction(
+                        action: (s) => s.confirmPayment(),
+                        successMessage: 'Pembayaran berhasil dikonfirmasi.',
+                      )
+                  : null,
               style: FilledButton.styleFrom(
                 backgroundColor: VemateColors.brandOrange,
+                disabledBackgroundColor: VemateColors.lightPurple,
                 foregroundColor: VemateColors.deepPurple,
+                disabledForegroundColor: VemateColors.mutedPurple,
                 shape: const StadiumBorder(),
                 textStyle: VemateTextStyles.labelLarge.copyWith(
                   fontWeight: FontWeight.w600,
@@ -392,11 +486,17 @@ class _AdminOrderScreenState extends State<AdminOrderScreen> {
           SizedBox(
             height: 48,
             child: FilledButton(
-              // TODO(A1-bagian-2): sambungkan ke store.rejectPayment()
-              onPressed: () {},
+              onPressed: canReviewPayment
+                  ? () => _runStoreAction(
+                        action: (s) => s.rejectPayment(),
+                        successMessage: 'Pembayaran ditolak.',
+                      )
+                  : null,
               style: FilledButton.styleFrom(
                 backgroundColor: VemateColors.errorBackground,
+                disabledBackgroundColor: VemateColors.lightPurple,
                 foregroundColor: VemateColors.error,
+                disabledForegroundColor: VemateColors.mutedPurple,
                 shape: const StadiumBorder(),
                 textStyle: VemateTextStyles.labelLarge.copyWith(
                   fontWeight: FontWeight.w600,
@@ -409,11 +509,15 @@ class _AdminOrderScreenState extends State<AdminOrderScreen> {
           SizedBox(
             height: 48,
             child: OutlinedButton(
-              // TODO(A1-bagian-2): sambungkan ke store.cancelByAdmin()
-              onPressed: () {},
+              onPressed: canCancel ? _handleCancelOrder : null,
               style: OutlinedButton.styleFrom(
                 foregroundColor: VemateColors.error,
-                side: const BorderSide(color: VemateColors.error),
+                disabledForegroundColor: VemateColors.mutedPurple,
+                side: BorderSide(
+                  color: canCancel
+                      ? VemateColors.error
+                      : VemateColors.lightPurple,
+                ),
                 shape: const StadiumBorder(),
                 textStyle: VemateTextStyles.labelLarge.copyWith(
                   fontWeight: FontWeight.w600,
