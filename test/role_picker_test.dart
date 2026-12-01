@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vemate_mobile/app/app.dart';
 import 'package:vemate_mobile/data/api/mock_api_client.dart';
+import 'package:vemate_mobile/data/demo/demo_order_store.dart';
 import 'package:vemate_mobile/data/storage/token_storage.dart';
 
 void main() {
   testWidgets('pemilih peran membuka layar Mitra dan Admin', (tester) async {
     final storage = InMemoryTokenStorage();
-    final api = MockApiClient(tokenStorage: storage, simulateLatency: false);
+    final store = DemoOrderStore();
+    final api = MockApiClient(
+        tokenStorage: storage, store: store, simulateLatency: false);
 
-    await tester.pumpWidget(App(api: api, tokenStorage: storage));
+    await tester.pumpWidget(App(api: api, tokenStorage: storage, store: store));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('role_pelanggan')), findsOneWidget);
