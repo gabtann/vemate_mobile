@@ -4,7 +4,9 @@ import 'package:vemate_mobile/app/app_services.dart';
 import 'package:vemate_mobile/data/api/api_client.dart';
 import 'package:vemate_mobile/data/api/mock_api_client.dart';
 import 'package:vemate_mobile/data/demo/demo_order_store.dart';
+import 'package:vemate_mobile/data/models/app_user.dart';
 import 'package:vemate_mobile/data/models/requests.dart';
+import 'package:vemate_mobile/data/repositories/fake/fake_repositories.dart';
 import 'package:vemate_mobile/data/storage/token_storage.dart';
 
 void main() {
@@ -14,6 +16,7 @@ void main() {
     final store = DemoOrderStore();
     final ApiClient api = MockApiClient(
         tokenStorage: storage, store: store, simulateLatency: false);
+    final repos = FakeRepositories();
     late AppServices found;
 
     await tester.pumpWidget(
@@ -21,6 +24,12 @@ void main() {
         api: api,
         tokenStorage: storage,
         store: store,
+        auth: repos.auth,
+        vehicles: repos.vehicles,
+        orders: repos.orders,
+        reviews: repos.reviews,
+        admin: repos.admin,
+        currentUser: ValueNotifier<AppUser?>(null),
         child: Builder(builder: (context) {
           found = AppServices.of(context);
           return const SizedBox();
@@ -39,6 +48,7 @@ void main() {
     final store = DemoOrderStore();
     final api = MockApiClient(
         tokenStorage: storage, store: store, simulateLatency: false);
+    final repos = FakeRepositories();
     late AppServices found;
 
     await tester.pumpWidget(
@@ -46,6 +56,12 @@ void main() {
         api: api,
         tokenStorage: storage,
         store: store,
+        auth: repos.auth,
+        vehicles: repos.vehicles,
+        orders: repos.orders,
+        reviews: repos.reviews,
+        admin: repos.admin,
+        currentUser: ValueNotifier<AppUser?>(null),
         child: Builder(builder: (context) {
           found = AppServices.of(context);
           return const SizedBox();
