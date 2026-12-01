@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 
+import '../demo/demo_order_store.dart';
+import '../models/api_error.dart';
 import '../models/order.dart';
 import '../models/package.dart';
 import '../models/payment_info.dart';
@@ -20,7 +22,8 @@ class MockOrderScenarios {
     'order_menunggu_persetujuan': '3. menunggu_persetujuan',
     'order_revisi': '4. revisi',
     'order_disetujui': '5. disetujui',
-    'order_dikerjakan_item_tambahan': '6. dikerjakan (item tambahan)',
+    'order_dikerjakan': '6. dikerjakan',
+    'order_dikerjakan_item_tambahan': '6b. dikerjakan (item tambahan)',
     'order_menunggu_pembayaran': '7. menunggu_pembayaran',
     'order_pembayaran_pending': '8. pembayaran pending',
     'order_selesai': '9. selesai',
@@ -30,31 +33,57 @@ class MockOrderScenarios {
 }
 
 /// Implementasi [ApiClient] dari `assets/mock/*.json`. Tidak ada jaringan.
-/// Respons aksi (decisions/cancel/payment) mengembalikan contoh tetap dari
-/// API.md. Tiap aksi juga memindahkan [scenario] ke status berikutnya supaya
-/// `getOrder()` berikutnya ikut berubah (demo alur end-to-end).
+/// State order dipegang [DemoOrderStore] (dipakai bersama layar Mitra dan
+/// Admin). Aksi yang tidak sah untuk status sekarang dilempar sebagai
+/// `ApiException(409, INVALID_STATE)`, sama seperti server.
 class MockApiClient implements ApiClient {
   MockApiClient({
     required this.tokenStorage,
     AssetBundle? bundle,
+    DemoOrderStore? store,
     this.simulateLatency = true,
-    this.scenario = 'order_menunggu_mitra',
-  }) : _bundle = bundle ?? rootBundle;
+    String? scenario,
+  })  : _bundle = bundle ?? rootBundle,
+        store = store ?? DemoOrderStore(bundle: bundle) {
+    if (scenario != null) this.store.scenario = scenario;
+  }
 
   final TokenStorage tokenStorage;
   final AssetBundle _bundle;
+  final DemoOrderStore store;
   final bool simulateLatency;
   final _random = Random();
 
-  /// File mock yang dikembalikan `getOrder()`.
-  String scenario;
+  /// Skenario aktif di [store]. Setter tidak divalidasi (dipakai Dev Menu).
+  String get scenario => store.scenario;
+  set scenario(String value) => store.scenario = value;
 
-  Future<Map<String, dynamic>> _load(String name) async {
+  Future<void> _delay() async {
     if (simulateLatency) {
       await Future<void>.delayed(
         Duration(milliseconds: 300 + _random.nextInt(201)),
       );
     }
+  }
+
+  /// Jalankan aksi store; transisi tidak sah menjadi 409 INVALID_STATE.
+  Future<Order> _run(Future<Order> Function() action) async {
+    await _delay();
+    try {
+      return await action();
+    } on InvalidTransitionException catch (e) {
+      throw ApiException(
+        409,
+        ApiError(
+          code: 'INVALID_STATE',
+          message: 'Aksi tidak diizinkan dari status ${e.current}.',
+        ),
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> _load(String name) async {
+    await _delay();
     final raw = await _bundle.loadString('assets/mock/$name.json');
     return jsonDecode(raw) as Map<String, dynamic>;
   }
@@ -67,43 +96,40 @@ class MockApiClient implements ApiClient {
   Future<CreatedOrder> createOrder(CreateOrderRequest request) async {
     final created = CreatedOrder.fromJson(await _load('order_created'));
     await tokenStorage.write(created.token);
-    scenario = 'order_menunggu_mitra';
+    await store.placeOrder();
     return created;
   }
 
   @override
-  Future<Order> getOrder() async => Order.fromJson(await _load(scenario));
+  Future<Order> getOrder() async {
+    await _delay();
+    return store.current();
+  }
 
   @override
   Future<Order> decideInvoice({
     required int invoiceVersion,
     required List<InvoiceDecision> decisions,
     bool confirmCheckRejection = false,
-  }) async {
-    final order = Order.fromJson(await _load('order_disetujui'));
-    scenario = 'order_disetujui';
-    return order;
-  }
+  }) =>
+      _run(store.decideInvoice);
 
   @override
   Future<Order> cancelOrder({
     required String reason,
     required int expectedCancelCharge,
-  }) async {
-    final order = Order.fromJson(await _load('order_dibatalkan_gratis'));
-    scenario = 'order_dibatalkan_gratis';
-    return order;
-  }
+  }) =>
+      _run(store.cancelByCustomer);
 
   @override
   Future<PaymentCreated> createPayment({
     required String method,
     required int expectedTotal,
   }) async {
+    // Menunggu verifikasi admin; Admin yang mengonfirmasi lunas -> selesai.
+    final order = await _run(store.notifyPayment);
     final created = PaymentCreated.fromJson(await _load('payment_created'));
-    // Demo ringkas: langsung "selesai", tanpa mampir ke pembayaran pending.
-    scenario = 'order_selesai';
-    return created;
+    return PaymentCreated(payment: created.payment, order: order);
   }
 
   @override

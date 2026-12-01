@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vemate_mobile/data/api/mock_api_client.dart';
+import 'package:vemate_mobile/data/demo/demo_order_store.dart';
 import 'package:vemate_mobile/data/models/api_error.dart';
 import 'package:vemate_mobile/data/models/order.dart';
 import 'package:vemate_mobile/data/models/package.dart';
@@ -138,7 +139,11 @@ void main() {
 
       api.scenario = 'order_menunggu_pembayaran';
       await api.createPayment(method: 'qris', expectedTotal: 77000);
-      expect((await api.getOrder()).status, 'selesai');
+      final paid = await api.getOrder();
+      expect(api.scenario, 'order_pembayaran_pending');
+      expect(paid.status, 'menunggu_pembayaran');
+      expect(paid.payment!.status, 'pending');
+      expect(paid.actions, isEmpty);
 
       api.scenario = 'order_menunggu_mitra';
       await api.cancelOrder(reason: 'x', expectedCancelCharge: 0);
@@ -159,12 +164,35 @@ void main() {
       expect((await api.getOrder()).status, 'menunggu_mitra');
     });
 
+    test('aksi tidak sah menjadi ApiException 409 INVALID_STATE', () async {
+      // Skenario awal menunggu_mitra: belum ada invoice untuk diputuskan.
+      await expectLater(
+        api.decideInvoice(invoiceVersion: 1, decisions: const [
+          InvoiceDecision(itemId: 11, decision: 'approve'),
+        ]),
+        throwsA(isA<ApiException>()
+            .having((e) => e.statusCode, 'statusCode', 409)
+            .having((e) => e.error.code, 'code', 'INVALID_STATE')),
+      );
+      expect(api.scenario, 'order_menunggu_mitra');
+    });
+
+    test('MockApiClient memakai store yang disuntikkan', () async {
+      final shared = DemoOrderStore(scenario: 'order_diterima');
+      final withStore = MockApiClient(
+          tokenStorage: storage, store: shared, simulateLatency: false);
+      expect(withStore.scenario, 'order_diterima');
+      await shared.submitInvoice();
+      expect((await withStore.getOrder()).status, 'menunggu_persetujuan');
+    });
+
     test('scenario manual (Dev Menu) tetap bisa diatur', () async {
       api.scenario = 'order_revisi';
       expect((await api.getOrder()).status, 'revisi');
     });
 
     test('aksi dan payment-info', () async {
+      api.scenario = 'order_menunggu_persetujuan';
       expect(
           (await api.decideInvoice(invoiceVersion: 1, decisions: const [
             InvoiceDecision(itemId: 11, decision: 'approve'),
@@ -174,11 +202,11 @@ void main() {
       expect(
           (await api.cancelOrder(reason: 'x', expectedCancelCharge: 0)).status,
           'dibatalkan');
-      expect(
-          (await api.createPayment(method: 'qris', expectedTotal: 77000))
-              .payment
-              .method,
-          'qris');
+      api.scenario = 'order_menunggu_pembayaran';
+      final created =
+          await api.createPayment(method: 'qris', expectedTotal: 77000);
+      expect(created.payment.method, 'qris');
+      expect(created.order.payment!.status, 'pending');
       expect((await api.getPaymentInfo()).qris.imageUrl, startsWith('https://'));
     });
   });
