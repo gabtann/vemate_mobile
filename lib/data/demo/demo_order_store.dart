@@ -71,6 +71,12 @@ class DemoOrderStore {
 
   final AssetBundle _bundle;
 
+  bool _hasPlacedOrder = false;
+
+  /// True setelah [placeOrder] dipanggil. Mengubah [scenario] langsung
+  /// (Dev Menu) tidak memengaruhinya.
+  bool get hasPlacedOrder => _hasPlacedOrder;
+
   /// Skenario aktif. Setter langsung (Dev Menu) sengaja TIDAK divalidasi.
   String scenario;
 
@@ -102,6 +108,7 @@ class DemoOrderStore {
 
   /// Order baru selalu mulai dari `menunggu_mitra` (menggantikan order demo).
   Future<Order> placeOrder() {
+    _hasPlacedOrder = true;
     scenario = menungguMitra;
     return current();
   }

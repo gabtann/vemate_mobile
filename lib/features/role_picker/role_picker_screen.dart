@@ -1,14 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../../app/app.dart';
+import '../../app/app_services.dart';
 import '../../app/theme.dart';
 
 /// Layar awal untuk memilih peran pengguna dalam demo Vemate.
-class RolePickerScreen extends StatelessWidget {
+class RolePickerScreen extends StatefulWidget {
   const RolePickerScreen({super.key});
 
   @override
+  State<RolePickerScreen> createState() => _RolePickerScreenState();
+}
+
+class _RolePickerScreenState extends State<RolePickerScreen> {
+  /// Dipanggil setelah layar yang dibuka dari sini ditutup, supaya tombol
+  /// "Lihat pesanan berjalan" muncul bila order sudah dibuat.
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final hasOrder = AppServices.of(context).store.hasPlacedOrder;
+
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -29,6 +43,7 @@ class RolePickerScreen extends StatelessWidget {
               title: 'Pelanggan',
               subtitle: 'Pesan layanan dan pantau order',
               route: AppRoutes.paket,
+              onReturn: _refresh,
               iconBackground: VemateColors.paleLavender,
             ),
             const SizedBox(height: 14),
@@ -38,6 +53,7 @@ class RolePickerScreen extends StatelessWidget {
               title: 'Mitra',
               subtitle: 'Terima order dan kerjakan layanan',
               route: AppRoutes.mitra,
+              onReturn: _refresh,
               isSimulation: true,
               iconBackground: const Color(0xFFF3EAFB),
             ),
@@ -48,10 +64,23 @@ class RolePickerScreen extends StatelessWidget {
               title: 'Admin',
               subtitle: 'Verifikasi pembayaran dan kelola order',
               route: AppRoutes.admin,
+              onReturn: _refresh,
               isSimulation: true,
               iconBackground: const Color(0xFFFFF1D9),
               iconColor: VemateColors.deepPurple,
             ),
+            if (hasOrder) ...[
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                key: const Key('role_lihat_pesanan'),
+                onPressed: () async {
+                  await Navigator.of(context).pushNamed(AppRoutes.orderStatus);
+                  _refresh();
+                },
+                icon: const Icon(Icons.receipt_long_outlined),
+                label: const Text('Lihat pesanan berjalan'),
+              ),
+            ],
             const SizedBox(height: 32),
             _buildFooter(),
           ],
@@ -152,6 +181,7 @@ class _RoleCard extends StatelessWidget {
     required this.iconBackground,
     this.iconColor = VemateColors.deepPurple,
     this.isSimulation = false,
+    this.onReturn,
   });
 
   final IconData icon;
@@ -161,6 +191,7 @@ class _RoleCard extends StatelessWidget {
   final Color iconBackground;
   final Color iconColor;
   final bool isSimulation;
+  final VoidCallback? onReturn;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +200,10 @@ class _RoleCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(VemateRadius.card),
       child: InkWell(
         borderRadius: BorderRadius.circular(VemateRadius.card),
-        onTap: () => Navigator.of(context).pushNamed(route),
+        onTap: () async {
+          await Navigator.of(context).pushNamed(route);
+          onReturn?.call();
+        },
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
