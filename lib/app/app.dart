@@ -28,6 +28,8 @@ import '../features/mitra_v2/mitra_invoice_form_screen.dart';
 import '../features/mitra_v2/mitra_order_detail_screen.dart';
 import '../features/order_form/order_form_screen.dart';
 import '../features/order_status/order_status_screen.dart';
+import '../features/order_v2/customer_order_detail_screen.dart';
+import '../features/order_v2/order_create_screen.dart';
 import '../features/paket/paket_screen.dart';
 import '../features/payment/payment_screen.dart';
 import '../features/pelanggan/order_history_screen.dart';
@@ -47,13 +49,17 @@ class AppRoutes {
   static const login = '/';
   static const register = '/daftar';
 
-  // v2 Pelanggan (Nadhif, kecuali riwayat & ulasan: Gabriel).
+  // v2 Pelanggan (Nadhif, kecuali riwayat & ulasan: Hanz/Aji).
   static const pelangganHome = '/pelanggan';
   static const profile = '/profil';
   static const vehicles = '/motor';
   static const vehicleForm = '/motor/form';
   static const orderHistory = '/riwayat';
   static const review = '/ulasan'; // arguments: orderId (int)
+
+  // v2 Order pelanggan.
+  static const orderCreate = '/order-baru'; // Aji
+  static const customerOrderDetail = '/order-detail'; // Hanz, arguments: orderId (int)
 
   // v2 Mitra (Hanz).
   static const mitraHome = '/mitra-v2';
@@ -176,6 +182,9 @@ class App extends StatelessWidget {
           AppRoutes.vehicleForm: (_) => const VehicleFormScreen(),
           AppRoutes.orderHistory: (_) => const OrderHistoryScreen(),
           AppRoutes.review: (_) => const ReviewScreen(),
+          AppRoutes.orderCreate: (_) => const OrderCreateScreen(),
+          AppRoutes.customerOrderDetail: (_) =>
+              const CustomerOrderDetailScreen(),
           AppRoutes.mitraHome: (_) => const MitraHomeScreen(),
           AppRoutes.mitraOrderDetail: (_) => const MitraOrderDetailScreen(),
           AppRoutes.mitraInvoiceForm: (_) => const MitraInvoiceFormScreen(),
