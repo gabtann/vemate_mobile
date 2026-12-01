@@ -30,8 +30,9 @@ class MockOrderScenarios {
 }
 
 /// Implementasi [ApiClient] dari `assets/mock/*.json`. Tidak ada jaringan.
-/// Respons aksi (decisions/cancel/payment) hanya mengembalikan contoh tetap
-/// dari API.md, bukan simulasi state.
+/// Respons aksi (decisions/cancel/payment) mengembalikan contoh tetap dari
+/// API.md. Tiap aksi juga memindahkan [scenario] ke status berikutnya supaya
+/// `getOrder()` berikutnya ikut berubah (demo alur end-to-end).
 class MockApiClient implements ApiClient {
   MockApiClient({
     required this.tokenStorage,
@@ -66,6 +67,7 @@ class MockApiClient implements ApiClient {
   Future<CreatedOrder> createOrder(CreateOrderRequest request) async {
     final created = CreatedOrder.fromJson(await _load('order_created'));
     await tokenStorage.write(created.token);
+    scenario = 'order_menunggu_mitra';
     return created;
   }
 
@@ -77,22 +79,32 @@ class MockApiClient implements ApiClient {
     required int invoiceVersion,
     required List<InvoiceDecision> decisions,
     bool confirmCheckRejection = false,
-  }) async =>
-      Order.fromJson(await _load('order_disetujui'));
+  }) async {
+    final order = Order.fromJson(await _load('order_disetujui'));
+    scenario = 'order_disetujui';
+    return order;
+  }
 
   @override
   Future<Order> cancelOrder({
     required String reason,
     required int expectedCancelCharge,
-  }) async =>
-      Order.fromJson(await _load('order_dibatalkan_gratis'));
+  }) async {
+    final order = Order.fromJson(await _load('order_dibatalkan_gratis'));
+    scenario = 'order_dibatalkan_gratis';
+    return order;
+  }
 
   @override
   Future<PaymentCreated> createPayment({
     required String method,
     required int expectedTotal,
-  }) async =>
-      PaymentCreated.fromJson(await _load('payment_created'));
+  }) async {
+    final created = PaymentCreated.fromJson(await _load('payment_created'));
+    // Demo ringkas: langsung "selesai", tanpa mampir ke pembayaran pending.
+    scenario = 'order_selesai';
+    return created;
+  }
 
   @override
   Future<PaymentInfo> getPaymentInfo() async =>
