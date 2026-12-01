@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/api/api_client.dart';
+import '../data/demo/demo_order_store.dart';
 import '../data/storage/token_storage.dart';
 import '../features/admin/admin_order_screen.dart';
 import '../features/cancel/cancel_dialog.dart';
@@ -31,16 +32,23 @@ class AppRoutes {
 }
 
 class App extends StatelessWidget {
-  const App({super.key, required this.api, required this.tokenStorage});
+  const App({
+    super.key,
+    required this.api,
+    required this.tokenStorage,
+    required this.store,
+  });
 
   final ApiClient api;
   final TokenStorage tokenStorage;
+  final DemoOrderStore store;
 
   @override
   Widget build(BuildContext context) {
     return AppServices(
       api: api,
       tokenStorage: tokenStorage,
+      store: store,
       child: MaterialApp(
         title: 'Vemate',
         theme: buildAppTheme(),
