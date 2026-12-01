@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/app.dart';
 import '../../app/app_services.dart';
 import '../../data/models/order.dart';
+import '../cancel/cancel_dialog.dart';
 
 /// Langkah 4 + 8: status order dan hasil akhir.
 /// TODO Hanz: UI final. Sekarang hanya contoh akses data lewat AppServices.
@@ -22,18 +23,44 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
     _order ??= AppServices.apiOf(context).getOrder();
   }
 
+  void _refreshOrder() {
+    final request = AppServices.apiOf(context).getOrder();
+    setState(() {
+      _order = request;
+    });
+  }
+
+  Future<void> _openStatusRoute(String route) async {
+    await Navigator.of(context).pushNamed(route);
+    if (!mounted) return;
+    _refreshOrder();
+  }
+
+  Future<void> _openCancelDialog(Order order) async {
+    final cancelled = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => CancelDialog(order: order),
+    );
+
+    if (!mounted || cancelled != true) return;
+    _refreshOrder();
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Order>(
       future: _order,
       builder: (context, snapshot) {
         final order = snapshot.data;
+        final isLoading = snapshot.connectionState == ConnectionState.waiting;
         final isCancelled = order?.status == 'dibatalkan';
         final isCancelledAfterDeparture =
             order?.status == 'menunggu_pembayaran' &&
             order?.cancel?.kind == 'setelah_berangkat';
 
-        if (order != null &&
+        if (!isLoading &&
+            order != null &&
             (order.statusLabel == 'Selesai' ||
                 isCancelled ||
                 isCancelledAfterDeparture)) {
@@ -148,8 +175,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                                 FilledButton(
                                   onPressed: () {
                                     if (canPay) {
-                                      Navigator.of(context)
-                                          .pushNamed(AppRoutes.payment);
+                                      _openStatusRoute(AppRoutes.payment);
                                     } else {
                                       Navigator.of(context).maybePop();
                                     }
@@ -167,6 +193,11 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
+                                ),
+                              if (isCancelledAfterDeparture)
+                                TextButton(
+                                  onPressed: _refreshOrder,
+                                  child: const Text('Segarkan'),
                                 ),
                               if (isCancelledAfterDeparture)
                                 TextButton(
@@ -194,13 +225,45 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
         }
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Status Order')),
+          appBar: AppBar(
+            title: const Text('Status Order'),
+            actions: [
+              TextButton(
+                onPressed: isLoading ? null : _refreshOrder,
+                child: const Text('Segarkan'),
+              ),
+            ],
+          ),
           body: Center(
-            child: snapshot.hasError
+            child: isLoading
+                ? const CircularProgressIndicator()
+                : snapshot.hasError
                 ? const Text('Gagal memuat order')
                 : order == null
-                ? const CircularProgressIndicator()
-                : Text(order.statusLabel),
+                ? const Text('Data pesanan belum tersedia')
+                : ListView(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Text(order.statusLabel, textAlign: TextAlign.center),
+                      const SizedBox(height: 16),
+                      if (order.actions.contains('decide_invoice'))
+                        FilledButton(
+                          onPressed: () => _openStatusRoute(AppRoutes.invoice),
+                          child: const Text('Lihat Invoice'),
+                        ),
+                      if (order.actions.contains('pay'))
+                        FilledButton(
+                          onPressed: () => _openStatusRoute(AppRoutes.payment),
+                          child: const Text('Bayar'),
+                        ),
+                      if (order.actions.contains('cancel'))
+                        OutlinedButton(
+                          onPressed: () => _openCancelDialog(order),
+                          child: const Text('Batalkan Pesanan'),
+                        ),
+                    ],
+                  ),
           ),
         );
       },
