@@ -212,7 +212,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
 
                 Navigator.of(context).pushNamedAndRemoveUntil(
                   AppRoutes.orderStatus,
-                  (route) => route.settings.name == AppRoutes.devMenu,
+                  (route) => route.isFirst,
                 );
               },
               child: const Text('Lihat Pesanan'),
@@ -593,7 +593,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   Navigator.pushNamedAndRemoveUntil(
                     context,
                     AppRoutes.paket,
-                    (route) => route.settings.name == AppRoutes.devMenu,
+                    (route) => route.isFirst,
                   );
                 },
                 child: const Text('Kembali Pilih Paket'),

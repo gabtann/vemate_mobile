@@ -15,7 +15,7 @@ import 'theme.dart';
 class AppRoutes {
   const AppRoutes._();
 
-  static const devMenu = '/';
+  static const devMenu = '/dev-menu';
   static const paket = '/paket';
   static const orderForm = '/order-form';
 
@@ -38,7 +38,7 @@ class App extends StatelessWidget {
       child: MaterialApp(
         title: 'Vemate',
         theme: buildAppTheme(),
-        initialRoute: AppRoutes.devMenu,
+        initialRoute: AppRoutes.paket,
         routes: {
           AppRoutes.devMenu: (_) => const DevMenuScreen(),
           AppRoutes.paket: (_) => const PaketScreen(),
