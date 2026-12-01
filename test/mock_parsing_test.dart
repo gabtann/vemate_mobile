@@ -127,6 +127,43 @@ void main() {
       expect((await api.getOrder()).actions, ['pay']);
     });
 
+    test('tiap aksi memindahkan skenario getOrder()', () async {
+      expect(api.scenario, 'order_menunggu_mitra');
+
+      api.scenario = 'order_menunggu_persetujuan';
+      await api.decideInvoice(invoiceVersion: 1, decisions: const [
+        InvoiceDecision(itemId: 11, decision: 'approve'),
+      ]);
+      expect((await api.getOrder()).status, 'disetujui');
+
+      api.scenario = 'order_menunggu_pembayaran';
+      await api.createPayment(method: 'qris', expectedTotal: 77000);
+      expect((await api.getOrder()).status, 'selesai');
+
+      api.scenario = 'order_menunggu_mitra';
+      await api.cancelOrder(reason: 'x', expectedCancelCharge: 0);
+      expect((await api.getOrder()).status, 'dibatalkan');
+
+      api.scenario = 'order_selesai';
+      await api.createOrder(CreateOrderRequest(
+        customerName: 'Rina',
+        waNumber: '081234567890',
+        motorBrand: 'Honda',
+        motorModel: 'Beat',
+        motorYear: 2020,
+        packageCode: 'ganti_oli',
+        locationType: 'kos',
+        address: 'Jl. Contoh No. 1, Makassar',
+        scheduledAt: DateTime.utc(2026, 11, 26, 1),
+      ));
+      expect((await api.getOrder()).status, 'menunggu_mitra');
+    });
+
+    test('scenario manual (Dev Menu) tetap bisa diatur', () async {
+      api.scenario = 'order_revisi';
+      expect((await api.getOrder()).status, 'revisi');
+    });
+
     test('aksi dan payment-info', () async {
       expect(
           (await api.decideInvoice(invoiceVersion: 1, decisions: const [
