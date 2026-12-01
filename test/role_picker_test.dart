@@ -17,7 +17,11 @@ void main() {
     final api = MockApiClient(
         tokenStorage: storage, store: store, simulateLatency: false);
 
-    await tester.pumpWidget(App(api: api, tokenStorage: storage, store: store));
+    await tester.pumpWidget(App(
+        api: api,
+        tokenStorage: storage,
+        store: store,
+        initialRoute: AppRoutes.rolePicker));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('role_pelanggan')), findsOneWidget);
@@ -48,7 +52,11 @@ void main() {
     final api = MockApiClient(
         tokenStorage: storage, store: store, simulateLatency: false);
 
-    await tester.pumpWidget(App(api: api, tokenStorage: storage, store: store));
+    await tester.pumpWidget(App(
+        api: api,
+        tokenStorage: storage,
+        store: store,
+        initialRoute: AppRoutes.rolePicker));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('role_lihat_pesanan')), findsNothing);
 
