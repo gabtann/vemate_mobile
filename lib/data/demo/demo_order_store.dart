@@ -3,26 +3,10 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/order.dart';
+import '../order_transitions.dart';
 
-/// Dilempar saat aksi tidak sah untuk skenario sekarang (meniru 409
-/// `INVALID_STATE` dari server).
-class InvalidTransitionException implements Exception {
-  const InvalidTransitionException({
-    required this.current,
-    required this.from,
-    required this.to,
-  });
-
-  /// Skenario aktif saat aksi dicoba.
-  final String current;
-  final String from;
-  final String to;
-
-  @override
-  String toString() =>
-      'InvalidTransitionException: transisi tidak sah $from -> $to '
-      '(skenario sekarang: $current)';
-}
+// Dipindah ke order_transitions.dart; di-export ulang supaya import lama jalan.
+export '../order_transitions.dart' show InvalidTransitionException;
 
 /// State order bersama untuk prototipe 3 peran (Pelanggan, Mitra, Admin).
 ///
