@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/app.dart';
 import '../../app/app_services.dart';
+import '../../app/theme.dart';
 import '../../data/models/vehicle.dart';
 
 class VehicleListScreen extends StatefulWidget {
@@ -57,8 +58,10 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
   }
 
   Future<void> _openForm({Vehicle? vehicle}) async {
+    // Tanpa tipe generik: route dari tabel `routes` bertipe dynamic, sehingga
+    // pushNamed<bool> melempar TypeError dan form tidak pernah terbuka.
     final saved = await Navigator.of(context)
-        .pushNamed<bool>(AppRoutes.vehicleForm, arguments: vehicle);
+        .pushNamed(AppRoutes.vehicleForm, arguments: vehicle);
     if (saved == true && mounted) await _loadVehicles();
   }
 
@@ -129,7 +132,11 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Motor saya')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _loading ? null : () => _openForm(),
+        onPressed: () => _openForm(),
+        // Tema global memakai CircleBorder; extended butuh bentuk pil.
+        shape: const StadiumBorder(),
+        backgroundColor: VemateColors.brandOrange,
+        foregroundColor: VemateColors.deepPurple,
         icon: const Icon(Icons.add),
         label: const Text('Tambah motor'),
       ),
